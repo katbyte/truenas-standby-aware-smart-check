@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Runs the image against TrueNAS's real disk check, one release at a time, inside a stand-in NAS: a container that holds that release's file
 # where TrueNAS keeps it. The files are fetched from iX's repository and kept in tests/.cache.
-# Usage: tests/run.sh <image> [ref ...]   with no refs, every release in tests/versions; a ref given by hand is expected to apply
+# Usage: tests/test-every-release.sh <image> [ref ...]   with no refs, every release in tests/releases.txt; a ref given by hand is expected to apply
 set -uo pipefail
 
-image=${1:?usage: tests/run.sh <image> [ref ...]}
+image=${1:?usage: tests/test-every-release.sh <image> [ref ...]}
 shift
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -80,7 +80,7 @@ test_applied() {
     check "the edited copy is over TrueNAS's file" mounted
     check "only the smartctl line differs" diff <(printf -- '-%s\n+%s\n' "$before" "$after") <(diff -u "$src/disk_class.py" <(docker exec "$nas" cat "$file") | grep '^[-+] ' | sed -E 's/^([-+]) +/\1/')
     check "the middleware was restarted once" test "$(restarts)" = 1
-    check "a sleeping disk is asked with -n standby and raises nothing" docker exec "$nas" python3 /behaviour.py "$file"
+    check "a sleeping disk is asked with -n standby and raises nothing" docker exec "$nas" python3 /test-sleeping-disk.py "$file"
     check "TrueNAS's check still treats a failed read as no alert" grep -q 'smartctl_info(return_json=True, raise_alert=False)' "$src/smart.py"
 
     logs=$(run_image)
@@ -200,12 +200,12 @@ trap cleanup EXIT
 cleanup
 docker run -d --name "$nas" --privileged "$nas_image" sleep infinity >/dev/null || exit 2
 docker exec "$nas" sh -c 'printf "#!/bin/sh\n[ -e /fail-restart ] && exit 1\necho \"\$*\" >> /var/log/systemctl.log\n" > /usr/local/bin/systemctl; chmod +x /usr/local/bin/systemctl'
-docker cp -q "$here/behaviour.py" "$nas:/behaviour.py"
+docker cp -q "$here/test-sleeping-disk.py" "$nas:/test-sleeping-disk.py"
 
 if [ $# -gt 0 ]; then
     cases=$(printf '%s applied\n' "$@")
 else
-    cases=$(grep -v '^#' "$here/versions")
+    cases=$(grep -v '^#' "$here/releases.txt")
 fi
 
 last=

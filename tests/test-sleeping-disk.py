@@ -65,7 +65,7 @@ def main() -> None:
         if answer.get("device", {}).get("protocol") != "ATA":
             sys.exit(f"{state} disk: TrueNAS did not read smartctl's answer: {answer}")
 
-    print("behaviour ok")
+    print("ok")
 
 
 main()

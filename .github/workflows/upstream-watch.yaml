@@ -1,5 +1,5 @@
 ---
-# Runs the image against what iX are working on now, and checks that every release they have published is in tests/versions.
+# Runs the image against what iX are working on now, and checks that every release they have published is in tests/releases.txt.
 # Red here is early warning: the next TrueNAS changes the line this relies on, or a release is out that has not been tested.
 name: upstream watch
 on:

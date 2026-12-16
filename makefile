@@ -70,18 +70,18 @@ docker: ## Build the container image with version info from git
 tools: $(ACTIONLINT) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin
 
 ##@ Testing
-# the tests run the image the way the compose file does, against a stand-in NAS holding iX's real file for each release in tests/versions.
+# the tests run the image the way the compose file does, against a stand-in NAS holding iX's real file for each release in tests/releases.txt.
 # they need docker and the network, and no TrueNAS
-test: docker ## Build the image and run it against every TrueNAS release in tests/versions
-	@echo "==> testing against every release in tests/versions..."
-	@tests/run.sh $(IMAGE)
+test: docker ## Build the image and run it against every TrueNAS release in tests/releases.txt
+	@echo "==> testing against every release in tests/releases.txt..."
+	@tests/test-every-release.sh $(IMAGE)
 
-# what iX are working on now: red here means the next TrueNAS will need a change, or a release is out that tests/versions does not list
+# what iX are working on now: red here means the next TrueNAS will need a change, or a release is out that tests/releases.txt does not list
 UPSTREAM_REFS?=master stable/27
-test-upstream: docker ## Run the image against iX's development branches, and check no release is missing from tests/versions
+test-upstream: docker ## Run the image against iX's development branches, and check no release is missing from tests/releases.txt
 	@echo "==> testing against $(UPSTREAM_REFS)..."
-	@tests/run.sh $(IMAGE) $(UPSTREAM_REFS)
-	@tests/new-releases.sh
+	@tests/test-every-release.sh $(IMAGE) $(UPSTREAM_REFS)
+	@tests/find-untested-releases.sh
 
 ##@ Linting
 # markdown checked by markdownlint: every .md the repo owns

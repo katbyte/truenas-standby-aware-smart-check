@@ -61,4 +61,4 @@ If something has taken the change off, that look says `found the change gone` be
 | 25.10 | Works, from RC.1 on |
 | 26 and 27 | Works. iX renamed 26 to 27 before it came out, so 26 exists only as betas |
 
-`make test` runs the image against iX's real file for every release in [tests/versions](tests/versions), inside a stand-in NAS; it needs docker and no TrueNAS. A weekly run does the same against the branches iX are working on, to give warning before a release changes the line.
+`make test` runs the image against iX's real file for every release in [tests/releases.txt](tests/releases.txt), inside a stand-in NAS; it needs docker and no TrueNAS. A weekly run does the same against the branches iX are working on, to give warning before a release changes the line.
