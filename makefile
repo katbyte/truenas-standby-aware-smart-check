@@ -4,6 +4,9 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 IMAGE?=truenas-standby-aware-smart-check
+GIT_COMMIT?=$(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
+# falls back to dev when there is no tag yet (the || must wrap git, not sed, or it never fires)
+GIT_VERSION?=$(shell (git describe --tags --dirty 2>/dev/null || echo dev) | sed 's/-\([0-9]*\)-g/+\1@g/')
 
 # dev tools live in .tools/bin (gitignored) at the versions pinned here, the single source of truth for make and CI: shellcheck, typos and zizmor
 # are static binaries from their github releases, yamllint is pip installed into a repo-local venv, markdownlint-cli2 is npm installed into a
@@ -60,9 +63,9 @@ help: ## Show this help
 
 ##@ Build
 # the base image comes from Google's mirror of Docker Hub, and from Docker Hub itself when the mirror gives nothing, as the build workflow does it
-docker: ## Build the container image
+docker: ## Build the container image with version info from git
 	@echo "==> building docker image..."
-	docker build -t $(IMAGE) . || docker build --build-arg REGISTRY=docker.io/library -t $(IMAGE) .
+	docker build --build-arg VERSION=$(GIT_VERSION) --build-arg COMMIT=$(GIT_COMMIT) -t $(IMAGE) . || docker build --build-arg REGISTRY=docker.io/library --build-arg VERSION=$(GIT_VERSION) --build-arg COMMIT=$(GIT_COMMIT) -t $(IMAGE) .
 
 tools: $(ACTIONLINT) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin
 

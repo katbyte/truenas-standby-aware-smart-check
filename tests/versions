@@ -1,5 +1,6 @@
 # The TrueNAS releases the tests run against, and what should happen on each: "applied", or "absent" where the release has no such check.
 # "unsupported" is a release the tests leave out: in the first 25.10 beta a skipped disk raises an error, which every later release does not.
+# 26 and 27 are one release: iX renamed 26 to 27 before it came out, so 26 is only the three betas.
 # upstream-watch fails when iX publish a release that is not listed here.
 TS-25.04.2.6 absent
 TS-25.10-BETA.1 unsupported

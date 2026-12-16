@@ -23,7 +23,8 @@ jobs:
         with:
           persist-credentials: false
       # make builds from Google's mirror of Docker Hub, which the Dockerfile names, and from Docker Hub itself when the mirror gives nothing
-      - run: make docker
-      # the image is only useful with the tool that steps out of the container and both scripts in place
+      - run: make docker GIT_VERSION=ci
+      # the image is only useful with the tool that steps out of the container and both scripts in place,
+      # and the version it reports is the one the build was given
       - name: smoke test the image
-        run: docker run --rm --entrypoint sh truenas-standby-aware-smart-check -c 'command -v nsenter && test -s /usr/local/share/standby-aware-smart-check.sh && test -s /usr/local/share/entrypoint.sh'
+        run: docker run --rm --entrypoint sh truenas-standby-aware-smart-check -c 'command -v nsenter && test -s /usr/local/share/standby-aware-smart-check.sh && test -s /usr/local/share/entrypoint.sh && test "$STANDBY_AWARE_VERSION" = ci'

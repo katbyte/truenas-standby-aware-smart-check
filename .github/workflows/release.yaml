@@ -39,7 +39,7 @@ jobs:
           IMAGE: ghcr.io/katbyte/truenas-standby-aware-smart-check
           TAG: ${{ github.ref_name }}
         run: |
-          make docker IMAGE="$IMAGE:$TAG"
+          make docker IMAGE="$IMAGE:$TAG" GIT_VERSION="$TAG"
           docker tag "$IMAGE:$TAG" "$IMAGE:${TAG%.*}"
           docker tag "$IMAGE:$TAG" "$IMAGE:latest"
           docker push --all-tags "$IMAGE"

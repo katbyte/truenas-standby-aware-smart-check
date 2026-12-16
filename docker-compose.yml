@@ -11,3 +11,5 @@ services:
     restart: unless-stopped
     # environment:
     #   START_DELAY: 300 # seconds to wait after start, so the other apps are up before the middleware restarts
+    #   CHECK_EVERY: 14400 # seconds between looks to see the change is still in place: four hours
+    #   LOG_LEVEL: normal # normal says everything, quiet only the startup line, silent nothing
