@@ -1,0 +1,13 @@
+---
+# Lets sleeping disks stay asleep on TrueNAS. In the web interface: Apps, Discover Apps, Install via YAML, paste this.
+# It changes one of TrueNAS's own files and restarts its middleware, so it has to reach outside its container:
+# that is what privileged and pid: host are for. `docker logs standby-aware-smart-check` says what it did.
+services:
+  standby-aware-smart-check:
+    image: ghcr.io/katbyte/truenas-standby-aware-smart-check:latest
+    container_name: standby-aware-smart-check
+    privileged: true
+    pid: host
+    restart: unless-stopped
+    # environment:
+    #   START_DELAY: 300 # seconds to wait after start, so the other apps are up before the middleware restarts

@@ -1,0 +1,29 @@
+---
+name: build
+on:
+  push:
+    branches: [ 'main' ]
+  pull_request:
+    types: ['opened', 'synchronize']
+    paths:
+      - '**.sh'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'makefile'
+      - '.github/workflows/build.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # make builds from Google's mirror of Docker Hub, which the Dockerfile names, and from Docker Hub itself when the mirror gives nothing
+      - run: make docker
+      # the image is only useful with the tool that steps out of the container and both scripts in place
+      - name: smoke test the image
+        run: docker run --rm --entrypoint sh truenas-standby-aware-smart-check -c 'command -v nsenter && test -s /usr/local/share/standby-aware-smart-check.sh && test -s /usr/local/share/entrypoint.sh'

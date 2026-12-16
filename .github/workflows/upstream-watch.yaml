@@ -1,0 +1,22 @@
+---
+# Runs the image against what iX are working on now, and checks that every release they have published is in tests/versions.
+# Red here is early warning: the next TrueNAS changes the line this relies on, or a release is out that has not been tested.
+name: upstream watch
+on:
+  schedule:
+    - cron: '17 6 * * 1' # weekly
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upstream:
+    name: iX's development branches and new releases
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make test-upstream
