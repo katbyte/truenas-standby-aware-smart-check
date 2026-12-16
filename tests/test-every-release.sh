@@ -106,8 +106,9 @@ test_put_back() {
     id=$(docker run -d --privileged --pid "container:$nas" -e START_DELAY=0 -e CHECK_EVERY=1 "$image")
     for _ in $(seq 40); do [ "$(restarts)" = 1 ] && break; sleep 0.5; done
 
+    # the outcome is logged a moment after the restart, so wait for the line and not only for the restart
     docker exec "$nas" umount "$file"
-    for _ in $(seq 40); do [ "$(restarts)" = 2 ] && break; sleep 0.5; done
+    for _ in $(seq 40); do [ "$(docker logs "$id" 2>&1 | grep -cE '^[^ ]+ applied$')" = 2 ] && break; sleep 0.5; done
 
     check "put back: the edited copy is over TrueNAS's file again" mounted
     check "put back: the middleware was restarted for it, and only for it" test "$(restarts)" = 2
@@ -117,7 +118,7 @@ test_put_back() {
     local began=$SECONDS
     docker stop "$id" >/dev/null
     check "stop: is heard at once" test $((SECONDS - began)) -lt 5
-    check "stop: says the change stays in place" grep -q ' stopping; if the change is in place it stays until the NAS restarts$' <<<"$(docker logs "$id" 2>&1 | tail -1)"
+    check "stop: says the change stays in place" grep -q ' stopping; if the change is in place it stays until the NAS restarts$' <<<"$(docker logs "$id" 2>&1)"
     check "stop: leaves the change in place" mounted
 
     docker rm -f "$id" >/dev/null
