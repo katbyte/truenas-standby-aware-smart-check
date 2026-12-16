@@ -12,4 +12,6 @@ RUN apk upgrade --no-cache
 COPY standby-aware-smart-check.sh /usr/local/share/standby-aware-smart-check.sh
 COPY entrypoint.sh /usr/local/share/entrypoint.sh
 ENV STANDBY_AWARE_VERSION=${VERSION} STANDBY_AWARE_COMMIT=${COMMIT}
+# the source label is also what ties the published image to this repository on ghcr.io
+LABEL org.opencontainers.image.title="truenas-standby-aware-smart-check" org.opencontainers.image.description="Lets sleeping disks stay asleep on TrueNAS: its 90-minute SMART check skips a disk in standby" org.opencontainers.image.source="https://github.com/katbyte/truenas-standby-aware-smart-check" org.opencontainers.image.version="${VERSION}" org.opencontainers.image.revision="${COMMIT}" org.opencontainers.image.licenses="AGPL-3.0-only"
 ENTRYPOINT ["sh", "/usr/local/share/entrypoint.sh"]
