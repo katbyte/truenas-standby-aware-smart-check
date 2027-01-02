@@ -10,6 +10,12 @@ In the TrueNAS web interface: Apps, Discover Apps, Install via YAML, and paste [
 
 `docker logs standby-aware-smart-check` says what it did.
 
+Every image is signed with cosign and carries a record of how it was built. To check it:
+
+```bash
+gh attestation verify oci://ghcr.io/katbyte/truenas-standby-aware-smart-check:latest --repo katbyte/truenas-standby-aware-smart-check
+```
+
 ## What it does
 
 When it starts it waits five minutes, makes a copy of one TrueNAS file with one line changed, puts the copy over the original until the next restart, and restarts TrueNAS's middleware. The web interface drops for about a minute; shares and apps keep running.
